@@ -1,3 +1,1 @@
-
-fastapi
-uvicorn[standard]
+fastapi\nuvicorn[standard]\nhttpx\n
