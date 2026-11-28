@@ -1,6 +1,6 @@
 'use strict';
 // 백엔드 연결 시 경로 설정. 요청: POST {text}; 응답: {sentences:[{text,is_spoiler}]}
-const API_URL='http://127.0.0.1:8000/api/check-spoiler';
+const API_URL='https://spoilershield.onrender.com/api/check-spoiler';
 const $=id=>document.getElementById(id);
 const input=$('input'), send=$('send'), feed=$('feed'), count=$('count'), error=$('error');
 const spoilerWords=['퀴렐','볼드모트','범인','정체','죽었','죽는','죽는다','결말','흑막','반전','마지막에','사실은'];
