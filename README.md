@@ -1,6 +1,6 @@
 # 생성형AI 플젝 - SpoilerShield
 
-## dain — 한국 영화 리뷰 Boundary-aware 모델
+## Ours (Boundary-aware) — 한국 영화 리뷰 모델
 
 Goodreads에서 사전학습한 Boundary-aware Ours를 한국 영화 리뷰 문장 라벨로 추가 파인튜닝한 모델입니다.
 
@@ -28,7 +28,7 @@ Lovit·Mendeley에서 수집한 한국 영화 리뷰의 문장 라벨 표본(`se
 
 아래는 BoundaryRank 후속 실험의 **Validation 결과**입니다. 이 모델의 Test 성능으로 해석하지 마세요.
 
-| 지표 | BoundaryRank (`dain`) | 이전 한국어 Ours |
+| 지표 | BoundaryRank (`boundary_rank_v1`) | 이전 한국어 Ours |
 |---|---:|---:|
 | 문장 F1 | **0.9456** | 0.9392 |
 | Average Precision | **0.9781** | 0.9633 |
