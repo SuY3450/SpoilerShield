@@ -4,10 +4,6 @@ import csv
 from pathlib import Path
 from collections import Counter, defaultdict
 
-# ==========================================
-# 1. 경로 설정
-# ==========================================
-
 BASE = Path(__file__).resolve().parent
 
 DATA_FILE = BASE / "korean_movie_reviews.jsonl"
@@ -20,35 +16,23 @@ EXPECTED_MOVIE_COUNT = 172
 REQUIRED = ("movie_id", "review_id", "text", "label")
 
 
-# ==========================================
-# 2. 검증 결과 저장 변수
-# ==========================================
-
 movie_stats = defaultdict(Counter)
 movie_issue_counts = Counter()
 
 issues = []
 issue_types = Counter()
 
-# review_id 중복 검사
 seen_ids = {}
 
-# 오류가 있는 리뷰 수 계산
 invalid_review_count = 0
 
-# 전체 통계
 total_reviews = 0
 total_lines = 0
 total_labels = Counter()
 valid_label_count = 0
 
-# 고유 movie_id
 movie_ids = set()
 
-
-# ==========================================
-# 3. 오류 기록 함수
-# ==========================================
 
 def add_issue(line_no, issue, review_id="", movie_id=""):
     issues.append({
@@ -64,10 +48,6 @@ def add_issue(line_no, issue, review_id="", movie_id=""):
     if movie_id is not None and str(movie_id).strip():
         movie_issue_counts[str(movie_id)] += 1
 
-
-# ==========================================
-# 4. CSV 저장 함수
-# ==========================================
 
 def save_csv(filename, rows, fields):
     output_path = OUTPUT_DIR / filename
@@ -89,10 +69,6 @@ def save_csv(filename, rows, fields):
     print(f"저장 완료: {output_path.name}")
 
 
-# ==========================================
-# 5. 파일 존재 여부 확인
-# ==========================================
-
 if not DATA_FILE.is_file():
     raise FileNotFoundError(
         f"JSONL 파일을 찾을 수 없습니다:\n{DATA_FILE}"
@@ -105,10 +81,6 @@ print(f"검증 파일: {DATA_FILE.name}")
 print()
 
 
-# ==========================================
-# 6. JSONL 검증
-# ==========================================
-
 with DATA_FILE.open("r", encoding="utf-8-sig") as f:
 
     for line_no, line in enumerate(f, 1):
@@ -116,17 +88,9 @@ with DATA_FILE.open("r", encoding="utf-8-sig") as f:
         total_lines += 1
         current_issues_before = len(issues)
 
-        # ----------------------------------
-        # 빈 줄 검사
-        # ----------------------------------
-
         if not line.strip():
             add_issue(line_no, "empty_line")
             continue
-
-        # ----------------------------------
-        # JSON 파싱
-        # ----------------------------------
 
         try:
             row = json.loads(line)
@@ -134,10 +98,6 @@ with DATA_FILE.open("r", encoding="utf-8-sig") as f:
         except json.JSONDecodeError:
             add_issue(line_no, "json_parse_error")
             continue
-
-        # ----------------------------------
-        # JSON 객체 여부 확인
-        # ----------------------------------
 
         if not isinstance(row, dict):
             add_issue(line_no, "not_json_object")
@@ -149,10 +109,6 @@ with DATA_FILE.open("r", encoding="utf-8-sig") as f:
         rid = row.get("review_id")
         text = row.get("text")
         label = row.get("label")
-
-        # ----------------------------------
-        # 필수 필드 누락 검사
-        # ----------------------------------
 
         missing = [
             key for key in REQUIRED
@@ -166,10 +122,6 @@ with DATA_FILE.open("r", encoding="utf-8-sig") as f:
                 rid,
                 mid
             )
-
-        # ----------------------------------
-        # 빈 값 검사
-        # ----------------------------------
 
         for key in REQUIRED:
 
@@ -188,10 +140,6 @@ with DATA_FILE.open("r", encoding="utf-8-sig") as f:
                     rid,
                     mid
                 )
-
-        # ----------------------------------
-        # movie_id 유효성 검사
-        # ----------------------------------
 
         valid_mid = False
 
@@ -215,10 +163,6 @@ with DATA_FILE.open("r", encoding="utf-8-sig") as f:
             movie_ids.add(mid_key)
             movie_stats[mid_key]["reviews"] += 1
 
-        # ----------------------------------
-        # review_id 유효성 검사
-        # ----------------------------------
-
         valid_rid = False
 
         if type(rid) is int:
@@ -234,10 +178,6 @@ with DATA_FILE.open("r", encoding="utf-8-sig") as f:
                 rid,
                 mid
             )
-
-        # ----------------------------------
-        # review_id 중복 검사
-        # ----------------------------------
 
         if valid_rid:
 
@@ -267,10 +207,6 @@ with DATA_FILE.open("r", encoding="utf-8-sig") as f:
                     line_no
                 )
 
-        # ----------------------------------
-        # text 자료형 검사
-        # ----------------------------------
-
         if "text" in row and not isinstance(text, str):
 
             add_issue(
@@ -279,10 +215,6 @@ with DATA_FILE.open("r", encoding="utf-8-sig") as f:
                 rid,
                 mid
             )
-
-        # ----------------------------------
-        # label 검사
-        # ----------------------------------
 
         if type(label) is int and label in (0, 1):
 
@@ -301,16 +233,8 @@ with DATA_FILE.open("r", encoding="utf-8-sig") as f:
                 mid
             )
 
-        # ----------------------------------
-        # 오류 리뷰 수 계산
-        # ----------------------------------
-
         if len(issues) > current_issues_before:
             invalid_review_count += 1
-
-        # ----------------------------------
-        # 진행 상황 출력
-        # ----------------------------------
 
         if total_lines % 100000 == 0:
 
@@ -319,11 +243,6 @@ with DATA_FILE.open("r", encoding="utf-8-sig") as f:
                 f"리뷰 {total_reviews:,}개 / "
                 f"오류 {len(issues):,}건"
             )
-
-
-# ==========================================
-# 7. 영화별 통계 생성
-# ==========================================
 
 stats = []
 
@@ -353,21 +272,11 @@ for mid in sorted(
         "issues": movie_issue_counts[mid]
     })
 
-
-# ==========================================
-# 8. 영화 개수 검증
-# ==========================================
-
 unique_movie_count = len(movie_ids)
 
 movie_count_valid = (
     unique_movie_count == EXPECTED_MOVIE_COUNT
 )
-
-
-# ==========================================
-# 9. CSV 저장
-# ==========================================
 
 save_csv(
     "movie_statistics_2.csv",
@@ -395,10 +304,6 @@ save_csv(
 )
 
 
-# ==========================================
-# 10. 전체 통계 계산
-# ==========================================
-
 total_issue_count = len(issues)
 
 spoiler_ratio_total = (
@@ -415,14 +320,8 @@ if not issue_summary:
     issue_summary = "발견된 문제 없음"
 
 
-# ==========================================
-# 11. 최종 검증 요약
-# ==========================================
-
 summary = f"""
-============================================================
 3차 라벨링 - 1단계 데이터 무결성 검증
-============================================================
 
 [파일 정보]
 
@@ -460,7 +359,6 @@ summary = f"""
     else "FAIL"
 }
 
-============================================================
 """
 
 summary_path = OUTPUT_DIR / "validation_summary.txt"
@@ -470,10 +368,6 @@ summary_path.write_text(
     encoding="utf-8"
 )
 
-
-# ==========================================
-# 12. 검증 결과 출력
-# ==========================================
 
 print("\n" + summary)
 
