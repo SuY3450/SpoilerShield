@@ -22,7 +22,6 @@ empty_reviews = 0
 label_counts = Counter()
 sentence_counts = Counter()
 
-# 리뷰 단위로 순차 처리하여 메모리 절약
 with SOURCE.open("r", encoding="utf-8") as src, \
      OUTPUT.open("w", encoding="utf-8") as dst:
 
@@ -45,17 +44,14 @@ with SOURCE.open("r", encoding="utf-8") as src, \
             empty_reviews += 1
             continue
 
-        # KSS를 이용한 한국어 문장 분리
         sentences = kss.split_sentences(text)
 
-        # 빈 문장 제외
         sentences = [
             sentence.strip()
             for sentence in sentences
             if sentence.strip()
         ]
 
-        # 분리 실패 시 원문을 한 문장으로 유지
         if not sentences:
             sentences = [text]
 
@@ -65,8 +61,7 @@ with SOURCE.open("r", encoding="utf-8") as src, \
             single_reviews += 1
         else:
             multi_reviews += 1
-
-        # 같은 리뷰의 모든 문장에 기존 label 상속
+            
         for sentence_index, sentence in enumerate(sentences):
             row = {
                 "movie_id": movie_id,
