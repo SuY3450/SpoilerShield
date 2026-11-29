@@ -5,7 +5,6 @@ import statistics
 from pathlib import Path
 from collections import Counter
 
-# 1. 데이터 파일 경로
 DATA_PATH = Path("data/raw/goodreads_reviews_spoiler.json")
 random.seed(42)
 
@@ -26,11 +25,9 @@ def get_sentences(review):
 
     for item in review.get("review_sentences") or []:
         try:
-            # 일반적인 형식: [라벨, 문장]
             if isinstance(item, (list, tuple)) and len(item) >= 2:
                 label, sentence = item[0], item[1]
 
-            # 딕셔너리 형식도 확인
             elif isinstance(item, dict):
                 label = item.get("label")
                 sentence = item.get("sentence", item.get("text"))
@@ -47,7 +44,6 @@ def get_sentences(review):
     return result
 
 
-# 2. 파일 확인
 if not DATA_PATH.exists():
     raise FileNotFoundError(
         f"파일을 찾을 수 없어: {DATA_PATH.resolve()}"
@@ -57,7 +53,6 @@ print("데이터 분석을 시작합니다.")
 print(f"파일 크기: {DATA_PATH.stat().st_size / (1024**3):.2f} GB")
 
 
-# 3. 리뷰와 문장 데이터 수집
 review_count = 0
 review_label_counts = Counter()
 sentence_label_counts = Counter()
@@ -88,7 +83,6 @@ with open_data(DATA_PATH) as f:
 
         review_count += 1
 
-        # 필드 누락 확인
         for field in [
             "review_id",
             "user_id",
@@ -100,21 +94,18 @@ with open_data(DATA_PATH) as f:
             if field not in review or review[field] is None:
                 missing_fields[field] += 1
 
-        # 리뷰 중복 확인
         review_id = review.get("review_id")
         if review_id is not None:
             if review_id in seen_review_ids:
                 duplicate_review_ids += 1
             seen_review_ids.add(review_id)
 
-        # 리뷰 전체의 스포일러 라벨
         has_spoiler = review.get("has_spoiler")
         if has_spoiler is True or has_spoiler == 1:
             review_label_counts["스포일러 리뷰"] += 1
         elif has_spoiler is False or has_spoiler == 0:
             review_label_counts["일반 리뷰"] += 1
 
-        # 문장별 라벨
         sentences = get_sentences(review)
 
         if not sentences:
@@ -134,7 +125,6 @@ with open_data(DATA_PATH) as f:
             sentence_text_counts[sentence] += 1
             labels_in_review.add(label)
 
-            # 라벨별 샘플 최대 10개
             if len(sentence_samples[label]) < 10:
                 sentence_samples[label].append(sentence)
 
@@ -142,7 +132,6 @@ with open_data(DATA_PATH) as f:
             reviews_with_both_labels += 1
 
 
-# 4. 기본 통계 출력
 print("\n" + "=" * 50)
 print("1. 기본 데이터 통계")
 print("=" * 50)
@@ -157,7 +146,6 @@ for field, count in missing_fields.items():
     print(f"{field}: {count:,}")
 
 
-# 5. 리뷰 단위와 문장 단위 라벨 분포
 print("\n" + "=" * 50)
 print("2. 라벨 분포")
 print("=" * 50)
@@ -178,7 +166,6 @@ print(f"문장 라벨이 모두 0 또는 1인 문장 수: {total_sentences:,}")
 print(f"서로 다른 라벨의 문장이 모두 포함된 리뷰: {reviews_with_both_labels:,}")
 
 
-# 6. 문장 길이 비교
 print("\n" + "=" * 50)
 print("3. 문장 길이 비교 (글자 수)")
 print("=" * 50)
@@ -194,8 +181,6 @@ for label, name in [(0, "일반 문장"), (1, "스포일러 문장")]:
         print(f"최솟값: {min(lengths)}")
         print(f"최댓값: {max(lengths)}")
 
-
-# 7. 라벨별 실제 문장 샘플
 print("\n" + "=" * 50)
 print("4. 실제 문장 샘플")
 print("=" * 50)
@@ -206,7 +191,6 @@ for label, name in [(0, "일반 문장"), (1, "스포일러 문장")]:
         print(f"{i}. {sentence[:300]}")
 
 
-# 8. 중복 문장 확인
 print("\n" + "=" * 50)
 print("5. 중복 문장 확인")
 print("=" * 50)
