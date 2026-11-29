@@ -4,8 +4,6 @@ import re
 from pathlib import Path
 from collections import Counter
 
-# 기존 detect_suspicious_3rd.py를 바탕으로 '추가 기준'만 검사하는 버전
-# 기존 JSONL은 읽기 전용이며, 라벨을 변경하지 않습니다.
 BASE = Path(__file__).resolve().parent
 INPUT_FILE = BASE / 'movies_001_172_merged_updated_5.jsonl'
 OUT_DIR = BASE / 'suspicious_additional'
@@ -14,8 +12,6 @@ OUTPUT_CSV = OUT_DIR / 'additional_suspicious_label_0.csv'
 STATS_CSV = OUT_DIR / 'additional_rule_statistics.csv'
 SUMMARY_TXT = OUT_DIR / 'additional_detection_summary.txt'
 
-# '비밀이 밝혀진다' 등 실제 플롯이 기술된 표현은 상대적으로 높은 점수.
-# 단어만으로 사실을 확정하지 않으며, 후보를 추출하는 목적입니다.
 RULES = {
     'relationship_secret': (5, [
         r'(?:알고\s*보니|사실은?|실은)\s*.{0,28}(?:친아버지|친엄마|친어머니|친아들|친딸|친남매|이복형제|남매|형제|부부|부모|자식)(?:였|이었|인\s*것|라는)',
@@ -53,8 +49,7 @@ RULES = {
     ]),
 }
 
-# 관용어가 있는 리뷰 전체를 버리지 않고, 해당 구간만 공백 처리.
-# '주인공 죽었으면'처럼 의미 있는 표현은 마스킹하지 않음.
+
 IDIOMS = re.compile(
     r'시간\s*(?:을\s*)?죽이(?:기|기에|려고|면서|는|다|고|기엔)?'
     r'|(?:웃겨|웃다가|웃다|심심해|지루해|졸려|답답해|무서워|놀라|슬퍼|짜증나|화나|좋아|재밌어|재미있어|오글거려)\s*(?:서\s*)?죽(?:겠|을\s*뻔|는\s*줄|을\s*것|었|음|네)'
@@ -85,7 +80,7 @@ def classify(text):
             score += weight
     if not matches:
         return None
-    # 우선순위용 상대점수일 뿐 확률이나 확정 라벨이 아님
+
     risk = 'HIGH' if score >= 10 else 'MEDIUM' if score >= 5 else 'LOW'
     return score, risk, '|'.join(matches), '|'.join(evidence)
 
