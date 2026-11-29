@@ -4,14 +4,12 @@ import re
 from pathlib import Path
 from collections import Counter
 
-# ===== 파일 경로 =====
 INPUT_FILE = Path("./data/raw/korean_movie_reviews.jsonl")
 
 OUTPUT_DIR = Path("./data/processed")
 SINGLE_FILE = OUTPUT_DIR / "single_sentence_reviews.jsonl"
 MULTI_FILE = OUTPUT_DIR / "multi_sentence_reviews.jsonl"
 
-# 기존 분석과 동일한 문장 분리 기준
 SENTENCE_SPLIT = re.compile(r"(?<=[.!?])\s+")
 
 
@@ -41,8 +39,6 @@ def main():
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
     stats = Counter()
-
-    print("===== 리뷰 분리 시작 =====")
 
     with (
         open(INPUT_FILE, "r", encoding="utf-8") as fin,
