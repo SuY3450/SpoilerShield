@@ -36,13 +36,13 @@ def health_check():
 
 
 def split_sentences(text: str) -> List[str]:
-    """문장 단위로 분리하고 원래 순서를 유지합니다."""
+    """문장 단위로 분리하고 원래 순서를 유지한다."""
     parts = re.split(r"(?<=[.!?。！？])\s*|\n+", text.strip())
     return [part.strip() for part in parts if part.strip()]
 
 
 def call_spoiler_model(review_id: str, sentences: List[str]) -> List[bool]:
-    """외부 AI 모델 API를 호출해 문장별 spoiler 판정을 가져옵니다."""
+    """외부 AI 모델 API를 호출해 문장별 spoiler 판정을 가져온다."""
     api_key = os.getenv("SPOILER_API_KEY")
     if not api_key:
         raise HTTPException(
@@ -116,7 +116,6 @@ def check_spoiler(request: ReviewRequest):
     review_id = str(uuid.uuid4())
     spoiler_flags = call_spoiler_model(review_id, sentence_list)
 
-    # 외부 API의 sentences[].spoiler를 기존 프론트엔드 형식 is_spoiler로 변환합니다.
     results = [
         SentenceResult(text=sentence, is_spoiler=flag)
         for sentence, flag in zip(sentence_list, spoiler_flags)
