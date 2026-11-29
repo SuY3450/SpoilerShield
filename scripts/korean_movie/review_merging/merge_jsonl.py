@@ -6,7 +6,6 @@ import zipfile
 from pathlib import Path
 from collections import Counter
 
-# 파일명 설정
 my_file = Path("movies_001_172_merged_updated_5.jsonl")
 team_file = Path("Mendeley_Reviews_Relabeled_ContentRelated.jsonl")
 conflict_file = Path("conflicting_movie_text_17158.csv")
@@ -14,7 +13,6 @@ conflict_file = Path("conflicting_movie_text_17158.csv")
 output_zip = Path("korean_movie_merged_without_conflicts.zip")
 output_name = "korean_movie_merged_without_conflicts.jsonl"
 
-# 1. 충돌 조합 불러오기
 conflicts = set()
 
 with conflict_file.open("r", encoding="utf-8-sig", newline="") as f:
@@ -23,7 +21,6 @@ with conflict_file.open("r", encoding="utf-8-sig", newline="") as f:
 
 print(f"충돌 조합: {len(conflicts):,}개")
 
-# 2. 두 파일 병합 및 ZIP 압축
 total = 0
 excluded = 0
 labels = Counter()
@@ -76,4 +73,4 @@ assert len(conflicts) == 17158
 assert excluded == 48145
 assert total == 8000631
 
-print(f"\n검증 완료! 저장 파일: {output_zip}")
+print(f"\n저장 파일: {output_zip}")
