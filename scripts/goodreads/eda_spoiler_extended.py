@@ -8,7 +8,6 @@ from collections import Counter, defaultdict
 DATA_PATH = Path("data/raw/goodreads_reviews_spoiler.json")
 random.seed(42)
 
-# Adjust these if you want more/less manual review samples.
 SAMPLES_PER_LABEL = 30
 LONG_CHAR_THRESHOLD = 500
 MAX_LONG_EXAMPLES = 20
@@ -57,7 +56,7 @@ print("Starting extended EDA...")
 print(f"Dataset: {DATA_PATH.resolve()}")
 print(f"File size: {DATA_PATH.stat().st_size / (1024**3):.2f} GB")
 
-# Counters and bounded samples only; avoid retaining all 17M sentences in RAM.
+
 review_count = 0
 malformed_json_lines = 0
 missing_fields = Counter()
@@ -75,7 +74,8 @@ review_sentence_count_summary = []
 long_sentences = []
 seen_review_ids = set()
 duplicate_review_ids = 0
-# Bounded duplicate audit: collect texts from the random label samples only.
+
+
 sampled_text_labels = defaultdict(set)
 empty_sentences = 0
 invalid_sentence_records = 0
@@ -148,7 +148,6 @@ with open_data(DATA_PATH) as f:
             sentence_label_char_counts[label][len(sentence)] += 1
             sentence_label_word_counts[label][len(sentence.split())] += 1
 
-            # Reservoir sampling gives random samples from the full dataset.
             bucket = sentence_samples[label]
             seen = sentence_label_counts[label]
             if len(bucket) < SAMPLES_PER_LABEL:
@@ -167,7 +166,6 @@ with open_data(DATA_PATH) as f:
         if labels_in_review:
             labelled_sentence_reviews += 1
 
-        # Compare review-level has_spoiler to sentence-level labels.
         if review_label is not None:
             review_label_sentence_label_cross[(review_label, 1 in labels_in_review)] += 1
 
@@ -202,7 +200,6 @@ with open_data(DATA_PATH) as f:
             review_spoiler_position_totals["reviews_with_spoiler"] += 1
 
 
-# --- 1. Label reliability checks ---
 print("\n" + "=" * 60)
 print("1. LABEL RELIABILITY / CONSISTENCY")
 print("=" * 60)
@@ -244,7 +241,6 @@ for label in (0, 1):
         print(f"{i:02d}. {sentence[:500]}")
 
 
-# --- 2. More text distribution checks ---
 print("\n" + "=" * 60)
 print("2. TEXT DISTRIBUTION / QUALITY")
 print("=" * 60)
