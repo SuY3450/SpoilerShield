@@ -214,7 +214,8 @@ async function save(decision){
  entry.decision=decision;
  const oldIndex=position;
  updateFilter(currentId);
- // 현재 필터에서 저장된 리뷰가 빠진 경우에도 다음 후보로 이동
+
+
  if(!filtered.some(x=>x.id===currentId)){
   position=Math.min(oldIndex,Math.max(0,filtered.length-1));
  }else{
