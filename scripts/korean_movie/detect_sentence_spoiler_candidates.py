@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+
 """Run the two original spoiler-candidate rule sets on sentence-level labels.
 
 Inputs (put in the same folder):
@@ -34,14 +34,11 @@ OLD_ADDITIONAL = BASE / "detect_additional_suspicious.py"
 OUT = BASE / "suspicious_sentence_rules"
 OUT.mkdir(parents=True, exist_ok=True)
 
-# Conservative *candidate* rules for the user's original definition;
-# matches require review and are NOT spoiler labels.
 NEW_SENTENCE_RULES = {
     "twist_mention": (4, [r"반전"]),
     "ending_type": (4, [r"(?:해피|새드)\s*엔딩", r"열린\s*결말"]),
 }
 
-# From the second uploaded script: remove ONLY the idiom span, not the review.
 IDIOMS = re.compile(
     r"시간\s*(?:을\s*)?죽이(?:기|기에|려고|면서|는|다|고|기엔)?"
     r"|(?:웃겨|웃다가|웃다|심심해|지루해|졸려|답답해|무서워|놀라|슬퍼|짜증나|화나|좋아|재밌어|재미있어|오글거려)\s*(?:서\s*)?죽(?:겠|을\s*뻔|는\s*줄|을\s*것|었|음|네)"
