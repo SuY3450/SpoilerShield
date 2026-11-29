@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Merge JSONL, a JSON array, or gzip-compressed forms into one validated JSONL ZIP.
 
 Usage:
