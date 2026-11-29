@@ -6,7 +6,6 @@ import re
 from pathlib import Path
 from collections import Counter
 
-# ===== 파일 설정 =====
 PROJECT_DIR = Path(__file__).resolve().parent
 BASE_DIR = PROJECT_DIR / "data/processed/sentence_correction"
 
@@ -24,7 +23,6 @@ APPLY_STATUSES = {
     "sample_manual_review",
 }
 
-# 공백과 문장부호를 제외한 원문 비교
 IGNORE_PATTERN = re.compile(r"[.!?。！？,，…‥\s]")
 
 
@@ -77,7 +75,6 @@ def main():
             final_text = original
             final_status = status
 
-            # 지정한 상태만 보정안 적용
             if status in APPLY_STATUSES:
                 if (
                     isinstance(original, str)
@@ -90,7 +87,6 @@ def main():
                     stats["invalid_correction"] += 1
                     final_status = "invalid_correction"
 
-            # 실제 수정 여부 기록
             if applied:
                 stats["modified"] += 1
             else:
@@ -98,7 +94,6 @@ def main():
 
             stats[f"status_{final_status}"] += 1
 
-            # 원본 필드 유지, 최종 보정 텍스트 추가
             data["corrected_text"] = final_text
             data["correction_applied"] = applied
             data["correction_status"] = final_status
@@ -107,7 +102,6 @@ def main():
                 json.dumps(data, ensure_ascii=False) + "\n"
             )
 
-            # 확인용 무작위 표본 추출
             if status in sample_limits:
                 seen[status] += 1
                 bucket = samples[status]
@@ -132,7 +126,6 @@ def main():
             if stats["total"] % 50_000 == 0:
                 print(f"{stats['total']:,}개 처리 완료")
 
-    # ===== 검토용 CSV 저장 =====
     fields = [
         "review_index",
         "label",
@@ -158,7 +151,7 @@ def main():
             row["manual_corrected_text"] = ""
             writer.writerow(row)
 
-    # ===== 결과 요약 =====
+    
     summary = [
         "===== 최종 문장부호 보정 결과 =====",
         f"전체 리뷰: {stats['total']:,}",
