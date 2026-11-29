@@ -2,14 +2,10 @@ import json
 import gzip
 from pathlib import Path
 
-# 원본 파일과 저장 위치
 INPUT_PATH = Path("data/raw/goodreads_reviews_spoiler.json")
 OUTPUT_PATH = Path("data/processed/sentences.jsonl")
 
-# 지나치게 짧은 문장도 일단 보존한다.
-# 긴 문장도 삭제하지 않고 별도로 표시한다.
 LONG_SENTENCE_CHARS = 500
-
 
 def open_input(path):
     """일반 텍스트 파일과 gzip 파일 모두 지원"""
@@ -31,7 +27,6 @@ def parse_sentence(item):
     else:
         return None
 
-    # 라벨은 0 또는 1이어야 한다.
     if label not in (0, 1, False, True):
         return None
 
@@ -40,7 +35,6 @@ def parse_sentence(item):
 
     text = text.strip()
 
-    # 빈 문장만 제외
     if not text:
         return None
 
