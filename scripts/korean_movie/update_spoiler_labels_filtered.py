@@ -5,18 +5,16 @@ from collections import Counter
 from pathlib import Path
 
 BASE = Path(__file__).resolve().parent
-# 기존 _4는 이전 자동 변경 결과이므로 재판정은 변경 전 원본(_3)에서 시작
+
 INPUT_FILE = BASE / 'movies_001_172_merged_updated_3.jsonl'
 OUTPUT_FILE = BASE / 'movies_001_172_merged_updated_5.jsonl'
 AUDIT_FILE = BASE / 'label_change_audit_5.csv'
 REVIEW_FILE = BASE / 'label_manual_review_5.csv'
 
-# 프로젝트에서 반전의 존재 자체도 스포일러로 보는 기준을 유지
 DIRECT_SPOILER = re.compile(
     r'반전|(?:열린|오픈|해피|새드|배드)\s*(?:엔딩|결말)', re.I
 )
 
-# 사망과 무관한 관용 표현 / 영화 품질에 대한 감상. 리뷰 전체가 아니라 표현만 가림.
 IDIOMS = [
     r'시간(?:을|이나|만)?\s*죽이(?:기|기에|려고|러|며|면서|는|다|고|자|기용|기엔)?',
     r'(?:웃겨서?|웃다가|웃다|웃겨|재밌어서?|재미있어서?|좋아서?|무서워서?|놀라서?|슬퍼서?|'
@@ -34,11 +32,9 @@ IDIOMS = [
 ]
 IDIOM_RE = re.compile('|'.join('(?:' + p + ')' for p in IDIOMS), re.I)
 
-# 인물/대상 + 사건의 결과가 명확한 경우만 자동 변경
 SUBJECT = r'(?:주인공|주연|남주|여주|남자\s*주인공|여자\s*주인공|범인|진범|악당|빌런|흑막|그\s*사람|그\s*인물|아버지|어머니|엄마|아빠|아들|딸|친구|형|동생|남편|아내|모두|전부|다들|아무도)'
 DEATH = r'(?:죽(?:는|는다|었(?:다|음|어|는데|지만)?|어서|고|지\s*않(?:는|았다|아|고)|지\s*않고|지\s*않음)|사망(?:했|한|하|함)|살해(?:당했|당한|했|한)|살아남(?:았|는다|은)|살아(?:있|났)|생존(?:했|한|함)|부활(?:했|한|함))'
 
-# 가정·희망·후회형 간접 스포일러
 HYPOTHETICAL_SPOILER = re.compile(
     rf'{SUBJECT}(?:이|가|은|는|도|까지|마저)?\s*'
     r'(?:차라리\s*)?'
@@ -54,7 +50,6 @@ STRONG_PATTERNS = [
     re.compile(r'(?:죽은|사망한|살해당한)\s*줄\s*알았(?:는데|더니)\s*(?:살아|생존|부활)'),
 ]
 
-# 단어 단독으로는 자동 스포일러 확정하지 않고 원문 검토 대상으로만 저장
 REVIEW_TERMS = re.compile(
     r'폭파|폭발|죽(?:는|다|은|었다|음|어서|지\s*않)|사망|살해|자살|희생|'
     r'살아남|생존|부활|진범|흑막|배신자|정체가\s*밝혀|정체가\s*드러|'
@@ -63,36 +58,30 @@ REVIEW_TERMS = re.compile(
 
 
 def analyze(text):
-    # 관용 표현과 단순 감상만 가림
     cleaned = IDIOM_RE.sub(
         lambda m: ' ' * len(m.group()),
         text
     )
 
-    # 1. 반전·엔딩 표현
     direct = DIRECT_SPOILER.search(cleaned)
 
     if direct:
         return 'change', 'reversal_or_ending', direct.group()
 
-    # 2. 가정·희망·후회형 간접 스포일러
     hypothetical = HYPOTHETICAL_SPOILER.search(cleaned)
 
     if hypothetical:
-        # 후속편에 대한 단순 희망은 우선 검토
         if re.search(r'(?:다음\s*편|후속편|\d+탄에서는)', cleaned):
             return 'review', 'future_hypothetical', hypothetical.group()
 
         return 'change', 'implied_plot_outcome', hypothetical.group()
 
-    # 3. 명확한 사건 결과
     for pattern in STRONG_PATTERNS:
         found = pattern.search(cleaned)
 
         if found:
             return 'change', 'explicit_plot_outcome', found.group()
 
-    # 4. 문맥 확인이 필요한 표현
     possible = REVIEW_TERMS.search(cleaned)
 
     if possible:
