@@ -1,4 +1,4 @@
-## Context-aware V6 — 한국 영화 리뷰 비교 모델
+## Context-aware — 한국 영화 리뷰 비교 모델
 
 Goodreads 리뷰로 학습한 mDeBERTa 인코더와 문맥 분류 헤드를 한국 영화 리뷰 데이터로 추가 파인튜닝한 문장 단위 스포일러 탐지 모델입니다.
 
